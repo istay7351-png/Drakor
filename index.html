@@ -25,7 +25,7 @@ new TradingView.widget({"width":"100%","height":420,"symbol":"BINANCE:PAXGUSDT",
 <div class="box" style="border-color:#00ff88">
 <h3>⏰ AI JAM STRONG + ENTRY / SL / TP</h3>
 <p id="liveText" style="font-size:12px;color:#00ff88">● LIVE PAXG: Menghubungkan...</p>
-<p style="font-size:12px;color:#aaa">Harga otomatis dari chart PAXG atas, ga usah ketik lagi:</p>
+<p style="font-size:12px;color:#aaa">Harga otomatis dari chart PAXG atas:</p>
 <input id="hargaNow" type="number" value="3631.0">
 <button onclick="analisaJam()" style="margin-top:10px">🔄 HITUNG ENTRY / SL / TP</button>
 <p id="jamStrongText" style="font-size:14px"></p>
@@ -78,22 +78,22 @@ function analisaJam(){
   document.getElementById('jamStrongText').innerHTML = `<b style="color:gold">${pesan}</b>`;
 }
 analisaJam();
-
-// AUTO CHART PAXG -> KOTAK BAWAH
 async function autoHarga(){
-  try{
-    let res = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT'));
-    let data = await res.json();
-    let p = parseFloat(data.price);
-    if(p > 1000){
-      document.getElementById('hargaNow').value = p.toFixed(1);
-      document.getElementById('liveText').innerHTML = '● LIVE PAXG INDO: $' + p.toFixed(2) + ' - Auto 15 Detik';
-      analisaJam();
-    }
-  }catch(e){}
+  let p = 0;
+  try{ let r = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT'); let d = await r.json(); p = parseFloat(d.price); }catch(e){}
+  if(!p){ try{ let r = await fetch('https://api.bybit.com/v5/market/tickers?category=spot&symbol=PAXGUSDT'); let d = await r.json(); p = parseFloat(d.result.list[0].lastPrice); }catch(e){} }
+  if(!p){ try{ let r = await fetch('https://api.kraken.com/0/public/Ticker?pair=PAXGUSD'); let d = await r.json(); let k = Object.keys(d.result)[0]; p = parseFloat(d.result[k].c[0]); }catch(e){} }
+  if(!p){ try{ let r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd'); let d = await r.json(); p = parseFloat(d['pax-gold'].usd); }catch(e){} }
+  if(p > 1000){
+    document.getElementById('hargaNow').value = p.toFixed(1);
+    document.getElementById('liveText').innerHTML = '● LIVE PAXG INDO: $' + p.toFixed(2) + ' - Auto 10 Detik';
+    analisaJam();
+  } else {
+    document.getElementById('liveText').innerHTML = '● LIVE PAXG: Internet lemot - Klik HITUNG manual';
+  }
 }
-setTimeout(autoHarga, 2000);
-setInterval(autoHarga, 15000);
+setTimeout(autoHarga, 1000);
+setInterval(autoHarga, 10000);
 </script>
 </body>
   </html>
